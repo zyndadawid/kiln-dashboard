@@ -1,5 +1,5 @@
 export interface KilnReading {
-    time: string;
+    time: Date;
     temp: number;
 }
 

@@ -12,7 +12,7 @@ export default function Home() {
 
     if (!kiln)
         return <div>Loading...</div>;
-
+      console.log("test" ,kiln)
     return (
          <main className="min-h-screen bg-zinc-950 p-8 text-white">
     <CurrentTemperature

@@ -1,21 +1,23 @@
 "use client";
 
 import dynamic from "next/dynamic";
-
-import {
-  generateCurve,
-  generateMockMeasuredCurve,
-} from "@/lib/firingSchedule";
+import { AnalysisResultDto } from "@/types/kiln";
+import { generateCurve } from "@/lib/firingSchedule";
 
 const Plot = dynamic(() => import("react-plotly.js"), {
   ssr: false,
 });
 
-export default function TemperatureChart() {
-  const target = generateCurve();
-  const measured = generateMockMeasuredCurve();
+interface TemperatureChartProps {
+  history: AnalysisResultDto["history"];
+}
 
-  const current = measured[measured.length - 1];
+export default function TemperatureChart({
+  history,
+}: TemperatureChartProps) {
+  const target = generateCurve();
+
+  const current = history[history.length - 1];
 
   return (
     <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
@@ -32,17 +34,17 @@ export default function TemperatureChart() {
             },
           },
           {
-            x: measured.map((p) => p.hour),
-            y: measured.map((p) => p.temperature),
-            mode: "lines",
+            x: history.map((r) => r.time),
+            y: history.map((r) => r.temp),
+            mode: "lines+markers",
             name: "Measured",
             line: {
               width: 4,
             },
           },
           {
-            x: [current.hour],
-            y: [current.temperature],
+            x: current ? [current.time] : [],
+            y: current ? [current.temp] : [],
             mode: "markers",
             name: "Current",
             marker: {
@@ -61,7 +63,7 @@ export default function TemperatureChart() {
           },
 
           xaxis: {
-            title: "Time [hours]",
+            title: "Time",
             gridcolor: "#333",
           },
 

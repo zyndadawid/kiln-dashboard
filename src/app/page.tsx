@@ -29,6 +29,7 @@ export default function Home() {
             <CurrentTemperature
               temperature={kiln.current}
               lastUpdate={kiln.lastUpdate}
+              status={kiln.analysis.currentState}
             />
           </DashboardCard>
 

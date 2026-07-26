@@ -1,12 +1,18 @@
+import { KilnState } from "@/core/types";
+
 interface CurrentTemperatureProps {
   temperature: number;
   lastUpdate?: string;
+  status: KilnState;
 }
 
 export default function CurrentTemperature({
   temperature,
   lastUpdate,
+  status
+
 }: CurrentTemperatureProps) {
+
   return (
     <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8 shadow-lg">
       <p className="text-sm uppercase tracking-widest text-zinc-500">
@@ -14,9 +20,9 @@ export default function CurrentTemperature({
       </p>
 
       <div className="mt-4 flex items-end gap-2">
-        <span className="text-7xl font-bold text-orange-400">
-          {temperature.toFixed(0)}
-        </span>
+       {status === "IDLE" ? <span className="mb-2 text-3xl text-zinc-400" >---</span> : <span className="text-7xl font-bold text-orange-400">
+          { temperature.toFixed(0)}
+        </span> }
 
         <span className="mb-2 text-3xl text-zinc-400">
           °C

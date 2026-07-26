@@ -45,7 +45,7 @@ export default function Home() {
 
         {/* Chart */}
         <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-6">
-          <TemperatureChart history={kiln.analysis.history} />
+          <TemperatureChart sessions={kiln.sessions} />
           <RecentSessions sessions={kiln.sessions} />
         </div>
       </div>

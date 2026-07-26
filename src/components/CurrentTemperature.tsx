@@ -15,7 +15,7 @@ export default function CurrentTemperature({
 
       <div className="mt-4 flex items-end gap-2">
         <span className="text-7xl font-bold text-orange-400">
-          {temperature.toFixed(1)}
+          {temperature.toFixed(0)}
         </span>
 
         <span className="mb-2 text-3xl text-zinc-400">

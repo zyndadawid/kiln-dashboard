@@ -3,6 +3,27 @@
 import { useEffect, useState } from "react";
 import { KilnResponse } from "@/types/kiln";
 
+const STALE_TIMEOUT = 10 * 60 * 1000; // 10 minutes
+
+function applyStaleCheck(data: KilnResponse): KilnResponse {
+  const lastUpdate = new Date(data.lastUpdate).getTime();
+  const now = Date.now();
+
+  const isStale = now - lastUpdate > STALE_TIMEOUT;
+
+  if (!isStale) {
+    return data;
+  }
+
+  return {
+    ...data,
+    analysis: {
+      ...data.analysis,
+      currentState: "IDLE",
+    },
+  };
+}
+
 export function useKiln() {
   const [data, setData] = useState<KilnResponse | null>(null);
 
@@ -22,7 +43,7 @@ export function useKiln() {
         const json: KilnResponse = await res.json();
 
         if (!cancelled) {
-          setData(json);
+          setData(applyStaleCheck(json));
         }
       } catch (err) {
         console.error(err);

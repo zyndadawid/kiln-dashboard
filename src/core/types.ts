@@ -11,13 +11,8 @@ export interface AnalysedReading extends KilnReading {
 
 export interface AnalysisResult {
   currentState: KilnState;
-  current: AnalysedReading;
+  lastReading: AnalysedReading;
   history: AnalysedReading[];
 }
 
-export type KilnState =
-  | "IDLE"
-  | "STARTING"
-  | "FIRING"
-  | "COOLING"
-  | "FINISHED";
+export type KilnState = "IDLE" | "STARTING" | "FIRING" | "COOLING" | "FINISHED";

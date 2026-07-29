@@ -11,6 +11,26 @@ import {
   KilnState,
 } from "./types";
 
+/**
+ * ThingSpeak only stores temperature readings and has no concept of the ESP32
+ * going offline. If the controller is powered off after a firing, the last
+ * recorded state (typically COOLING or FINISHED) would otherwise remain forever.
+ *
+ * This helper checks how long it has been since the last reading. If no data has
+ * arrived within the timeout window, we assume the controller is offline and
+ * append a synthetic IDLE reading so the dashboard reflects the kiln's real
+ * status instead of getting stuck.
+ */
+
+export function shouldGoIdle(reading: AnalysedReading): boolean {
+  const lastUpdate = new Date(reading.time).getTime();
+  const now = Date.now();
+
+  const timeout = 10 * 60 * 1000;
+
+  return now - lastUpdate > timeout;
+}
+
 export function analyseHistory(history: KilnReading[]): AnalysisResult {
   if (history.length === 0) {
     throw new Error("Cannot analyse empty kiln history");
@@ -39,9 +59,21 @@ export function analyseHistory(history: KilnReading[]): AnalysisResult {
     });
   }
 
+  const lastReading = analysed[analysed.length - 1];
+
+  if (shouldGoIdle(lastReading)) {
+    currentState = "IDLE";
+
+    analysed.push({
+      ...lastReading,
+      state: "IDLE",
+      heatingRate: 0,
+    });
+  }
+
   return {
     currentState,
-    current: analysed[analysed.length - 1],
+    lastReading: analysed[analysed.length - 1],
     history: analysed,
   };
 }

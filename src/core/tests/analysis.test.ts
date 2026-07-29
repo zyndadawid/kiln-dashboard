@@ -18,11 +18,11 @@ describe("analyseHistory", () => {
 
     const result = analyseHistory(history);
 
-    expect(result.current.temp).toBe(30);
-    expect(result.current.time).toEqual(new Date("2026-07-01T10:10:00Z"));
+    expect(result.lastReading.temp).toBe(30);
+    expect(result.lastReading.time).toEqual(new Date("2026-07-01T10:10:00Z"));
   });
 
-  it("returns analysed history with same length", () => {
+  it("adds a synthetic reading when kiln becomes idle after timeout", () => {
     const history = [
       reading(20, "2026-07-01T10:00:00Z"),
       reading(25, "2026-07-01T10:05:00Z"),
@@ -31,7 +31,8 @@ describe("analyseHistory", () => {
 
     const result = analyseHistory(history);
 
-    expect(result.history).toHaveLength(history.length);
+    expect(result.history).toHaveLength(history.length + 1);
+    expect(result.history.at(-1)?.state).toBe("IDLE");
   });
 
   it("adds heatingRate to every reading", () => {
@@ -82,6 +83,6 @@ describe("analyseHistory", () => {
 
     const result = analyseHistory(history);
 
-    expect(result.currentState).toBe(result.current.state);
+    expect(result.currentState).toBe(result.lastReading.state);
   });
 });

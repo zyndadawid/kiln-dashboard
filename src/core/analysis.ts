@@ -37,7 +37,6 @@ export function analyseHistory(history: KilnReading[]): AnalysisResult {
   }
 
   const analysed: AnalysedReading[] = [];
-
   let currentState: KilnState = "IDLE";
 
   for (let i = 0; i < history.length; i++) {
@@ -55,7 +54,6 @@ export function analyseHistory(history: KilnReading[]): AnalysisResult {
       ...reading,
       heatingRate,
       state: currentState,
-      sessionId: null,
     });
   }
 

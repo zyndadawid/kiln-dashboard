@@ -10,8 +10,7 @@ const Plot = dynamic(() => import("react-plotly.js"), {
 });
 
 interface TemperatureChartProps {
-  sessions: KilnSessionDto[];
-
+  session: KilnSessionDto | null;
 }
 
 function formatHours(hours: number) {
@@ -39,12 +38,12 @@ function formatElapsedTime(hours: number) {
 }
 
 export default function TemperatureChart({
-   sessions
+   session
 }: TemperatureChartProps) {
   const target = generateCurve();
 
 
-  const current = sessions[sessions.length -1];
+  const current = session;
  
   const readings = current
   ? Object.values(current.readings).flat()
@@ -61,6 +60,10 @@ const elapsedLabels = elapsedTime.map(formatElapsedTime);
 
   return (
     <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+       <h2 className="text-lg font-semibold text-white">
+         Firing #{session?.id}
+      
+      </h2>
       <Plot
         data={[
           {

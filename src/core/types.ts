@@ -6,7 +6,6 @@ export interface KilnReading {
 export interface AnalysedReading extends KilnReading {
   heatingRate: number; // °C/min
   state: KilnState;
-  sessionId: number | null;
 }
 
 export interface AnalysisResult {

@@ -20,10 +20,12 @@ export default function CurrentTemperature({
       </p>
 
       <div className="mt-4 flex items-end gap-2">
-       {status === "IDLE" ? <span className="mb-2 text-3xl text-zinc-400" >---</span> : <span className="text-7xl font-bold text-orange-400">
+        {/* temporary fix - 06.08.2026 --> {status === "IDLE" ? <span className="mb-2 text-3xl text-zinc-400" >---</span> : <span className="text-7xl font-bold text-orange-400">
+        { temperature.toFixed(0)}
+        </span> } */}
+        <span className="text-7xl font-bold text-orange-400">
           { temperature.toFixed(0)}
-        </span> }
-
+        </span> 
         <span className="mb-2 text-3xl text-zinc-400">
           °C
         </span>

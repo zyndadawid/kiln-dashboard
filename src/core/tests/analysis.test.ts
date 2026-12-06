@@ -61,19 +61,6 @@ describe("analyseHistory", () => {
     });
   });
 
-  it("initializes sessionId as null", () => {
-    const history = [
-      reading(20, "2026-07-01T10:00:00Z"),
-      reading(30, "2026-07-01T10:10:00Z"),
-    ];
-
-    const result = analyseHistory(history);
-
-    result.history.forEach((r) => {
-      expect(r.sessionId).toBeNull();
-    });
-  });
-
   it("returns currentState equal to last analysed reading", () => {
     const history = [
       reading(20, "2026-07-01T10:00:00Z"),

@@ -45,23 +45,21 @@ export default function TemperatureChart({
 
   const current = session;
  
-  const readings = current
-  ? Object.values(current.readings).flat()
-  : [];
+  const readings = current?.readings ?? [];
 
   const latest = readings[readings.length - 1];
 
 const elapsedTime = readings.map(
-  (_, index) => index * 2 / 60
+  reading => (new Date(reading.time).getTime() - new Date(readings[0].time).getTime()) / 3600000
 );
 
 const elapsedLabels = elapsedTime.map(formatElapsedTime);
 
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6">
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 p-3 sm:p-6">
        <h2 className="text-lg font-semibold text-white">
-         Firing #{session?.id}
+         {session ? "Temperature history" : "No readings yet"}
       
       </h2>
       <Plot
@@ -70,7 +68,7 @@ const elapsedLabels = elapsedTime.map(formatElapsedTime);
             x: target.map((p) => p.hour),
             y: target.map((p) => p.temperature),
             mode: "lines",
-            name: "Target",
+            name: "Reference",
             line: {
               width: 3,
               dash: "dash",
@@ -86,7 +84,7 @@ const elapsedLabels = elapsedTime.map(formatElapsedTime);
             x: elapsedTime ,
             y: readings.map((r) => r.temp) ,
             customdata: elapsedLabels,
-            mode: "lines+markers",
+            mode: "lines",
             name: "Measured",
             line: {
               width: 4,
@@ -98,8 +96,8 @@ const elapsedLabels = elapsedTime.map(formatElapsedTime);
              "<extra></extra>",
           },
           {
-            x: current ? [elapsedTime[elapsedTime.length - 1]] : [],
-            y: current ? [latest.temp] : [],
+            x: latest ? [elapsedTime[elapsedTime.length - 1]] : [],
+            y: latest ? [latest.temp] : [],
            
             mode: "markers",
             name: "Current",
@@ -114,32 +112,35 @@ const elapsedLabels = elapsedTime.map(formatElapsedTime);
           },
         ]}
         layout={{
-          title: "Bisque Firing",
+          autosize: true,
+          uirevision: String(session?.id),
 
           paper_bgcolor: "#18181b",
           plot_bgcolor: "#18181b",
 
           font: {
-            color: "#ffffff",
+            color: "#a1a1aa",
+            size: 11,
           },
 
           xaxis: {
-            title: "Time",
+            title: { text: "Elapsed time (hours)" },
             gridcolor: "#333",
           },
 
           yaxis: {
-            title: "Temperature [°C]",
+            title: { text: "Temperature (°C)" },
             gridcolor: "#333",
           },
 
           legend: {
             orientation: "h",
+            y: 1.12,
           },
 
           margin: {
-            l: 60,
-            r: 20,
+            l: 48,
+            r: 8,
             t: 50,
             b: 60,
           },
@@ -147,6 +148,7 @@ const elapsedLabels = elapsedTime.map(formatElapsedTime);
         config={{
           responsive: true,
           displaylogo: false,
+          displayModeBar: false,
         }}
         style={{
           width: "100%",

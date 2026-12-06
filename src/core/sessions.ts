@@ -1,4 +1,5 @@
 import { KilnReading } from "./types";
+import { DETECTION } from "./constants";
 
 export interface KilnSession {
   id: number;
@@ -24,7 +25,7 @@ export const gapBoundaryDetector: SessionBoundaryDetector = (
   const gapMinutes =
     (current.time.getTime() - previous.time.getTime()) / 60000;
 
-  return gapMinutes > 15;
+  return gapMinutes > DETECTION.sessionGapMinutes;
 };
 
 /**
@@ -41,21 +42,21 @@ export function splitIntoSessions(
   const sessions: KilnSession[] = [];
 
   let currentSession: KilnReading[] = [history[0]];
-  let sessionId = 1;
+
 
   for (let i = 1; i < history.length; i++) {
     const previous = history[i - 1];
     const current = history[i];
 
     if (detector(previous, current)) {
-      sessions.push(createSession(sessionId++, currentSession));
+      sessions.push(createSession(currentSession[0].time.getTime(), currentSession));
       currentSession = [];
     }
 
     currentSession.push(current);
   }
 
-  sessions.push(createSession(sessionId, currentSession));
+  sessions.push(createSession(currentSession[0].time.getTime(), currentSession));
 
   return sessions;
 }

@@ -7,7 +7,7 @@ export async function GET() {
   try {
     const data = await getKilnData();
 
-    const analysis = analyseHistory(data.history);
+    const analysis = data.history.length ? analyseHistory(data.history) : null;
 
     const sessions = splitIntoSessions(data.history);
 
@@ -15,6 +15,7 @@ export async function GET() {
       current: data.current,
       lastUpdate: data.lastUpdate,
       history: data.history,
+      historyLimited: data.historyLimited,
       analysis,
       sessions,
     });

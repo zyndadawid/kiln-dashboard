@@ -28,7 +28,7 @@ export default function TargetTemperature({
       </div>
 
       <div className="mt-4 text-xs text-zinc-600">
-        {isActive ? "Following firing curve" : "Idle / no firing detected"}
+        Reference schedule · not a controller setpoint
       </div>
     </div>
   );

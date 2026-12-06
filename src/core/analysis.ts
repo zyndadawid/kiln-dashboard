@@ -3,6 +3,7 @@ import {
   lastSamplesAreFalling,
   lastSamplesAreRising,
 } from "./detector";
+import { gapBoundaryDetector } from "./sessions";
 import { DETECTION } from "./constants";
 import {
   AnalysedReading,
@@ -39,14 +40,17 @@ export function analyseHistory(history: KilnReading[]): AnalysisResult {
   const analysed: AnalysedReading[] = [];
   let currentState: KilnState = "IDLE";
 
+  let sessionStart = 0;
   for (let i = 0; i < history.length; i++) {
     const reading = history[i];
 
     const previous = history[i - 1];
 
-    const heatingRate = previous ? calculateHeatingRate(previous, reading) : 0;
-
-    const recentHistory = history.slice(0, i + 1);
+    const newSession = previous && gapBoundaryDetector(previous, reading);
+    if (newSession) { currentState = "IDLE"; sessionStart = i; }
+    const heatingRate = previous && !newSession ? calculateHeatingRate(previous, reading) : 0;
+    const windowSize = Math.max(DETECTION.risingSamples, DETECTION.fallingSamples);
+    const recentHistory = history.slice(Math.max(sessionStart, i - windowSize + 1), i + 1);
 
     currentState = updateState(currentState, recentHistory, reading.temp);
 
@@ -107,6 +111,9 @@ function updateState(
       return "FIRING";
 
     case "COOLING":
+      if (temperature > DETECTION.startTemperature && lastSamplesAreRising(history)) {
+        return temperature > 100 ? "FIRING" : "STARTING";
+      }
       if (temperature < DETECTION.finishTemperature) {
         return "FINISHED";
       }
@@ -114,6 +121,9 @@ function updateState(
       return "COOLING";
 
     case "FINISHED":
+      if (temperature > DETECTION.startTemperature && lastSamplesAreRising(history)) {
+        return temperature > 100 ? "FIRING" : "STARTING";
+      }
       if (temperature < DETECTION.ambientThreshold) {
         return "IDLE";
       }

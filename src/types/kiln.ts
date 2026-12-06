@@ -1,34 +1,30 @@
-export interface KilnResponse {
-  current: number;
-  lastUpdate: string;
+import type { KilnState } from "@/core/types";
+export type { KilnState } from "@/core/types";
+
+export interface CurrentTemperatureResponse {
+  current: number | null;
+  lastUpdate: string | null;
+}
+export interface KilnResponse extends CurrentTemperatureResponse {
   history: KilnReadingDto[];
-  analysis: AnalysisResultDto;
+  historyLimited: boolean;
+  analysis: AnalysisResultDto | null;
   sessions: KilnSessionDto[];
 }
-
-export interface KilnReadingDto {
-  temp: number;
-  time: string;
-}
-
+export interface KilnReadingDto { temp: number; time: string }
 export interface AnalysedReadingDto extends KilnReadingDto {
-  heatingRate: number; // °C/min
+  heatingRate: number;
   state: KilnState;
-  sessionId: number | null;
 }
-
 export interface AnalysisResultDto {
   currentState: KilnState;
-  current: AnalysedReadingDto;
+  lastReading: AnalysedReadingDto;
   history: AnalysedReadingDto[];
 }
-
 export interface KilnSessionDto {
   id: number;
   start: string;
   end: string;
   peakTemperature: number;
-  readings: AnalysedReadingDto[];
+  readings: KilnReadingDto[];
 }
-
-export type KilnState = "IDLE" | "STARTING" | "FIRING" | "COOLING" | "FINISHED";

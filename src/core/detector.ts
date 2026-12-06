@@ -29,7 +29,7 @@ export function lastSamplesAreRising(
       return false;
   }
 
-  return true;
+  return Math.abs(last[last.length - 1].temp - last[0].temp) >= DETECTION.minTrendChange;
 }
 
 export function lastSamplesAreFalling(
@@ -46,5 +46,5 @@ export function lastSamplesAreFalling(
       return false;
   }
 
-  return true;
+  return Math.abs(last[last.length - 1].temp - last[0].temp) >= DETECTION.minTrendChange;
 }
